@@ -1,0 +1,27 @@
+{
+  "name": "maintenance-dashboard",
+  "version": "1.0.0",
+  "description": "This project is a maintenance dashboard designed to monitor and record maintenance records for central kitchen equipment, such as freezers and chillers.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^5.2.1",
+    "express-validator": "^7.0.1",
+    "flatpickr": "^4.6.13",
+    "html5-qrcode": "^2.3.8",
+    "mongoose": "^8.0.3",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.3"
+  }
+}
