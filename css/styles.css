@@ -148,6 +148,11 @@ section h2 {
     color: white;
 }
 
+.status-needs_action {
+    background: linear-gradient(135deg, var(--accent), #e74c3c);
+    color: white;
+}
+
 .status-maintenance {
     background: linear-gradient(135deg, var(--accent-2), #e67e22);
     color: white;

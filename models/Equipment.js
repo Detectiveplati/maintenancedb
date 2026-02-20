@@ -17,8 +17,7 @@ const equipmentSchema = new mongoose.Schema({
     type: {
         type: String,
         required: true,
-        trim: true,
-        enum: ['Warmer', 'Chiller', 'Freezer', 'Oven', 'Fryer', 'Mixer', 'Dishwasher', 'Hood System', 'Other']
+        trim: true
     },
     brand: {
         type: String,
@@ -43,7 +42,7 @@ const equipmentSchema = new mongoose.Schema({
     status: {
         type: String,
         required: true,
-        enum: ['operational', 'maintenance', 'broken', 'offline'],
+        enum: ['operational', 'needs_action'],
         default: 'operational'
     },
     purchaseDate: {
@@ -106,6 +105,12 @@ const equipmentSchema = new mongoose.Schema({
     timestamps: true
 });
 
+const typePath = equipmentSchema.path('type');
+if (typePath) {
+    typePath.enumValues = [];
+    typePath.validators = typePath.validators.filter(validator => validator.type !== 'enum');
+}
+
 // Auto-generate equipmentId before saving
 equipmentSchema.pre('save', async function(next) {
     if (this.isNew && !this.equipmentId) {
@@ -127,6 +132,10 @@ equipmentSchema.pre('save', async function(next) {
 equipmentSchema.index({ equipmentId: 1 });
 equipmentSchema.index({ status: 1 });
 equipmentSchema.index({ nextServiceDate: 1 });
+
+if (mongoose.models.Equipment) {
+    mongoose.deleteModel('Equipment');
+}
 
 const Equipment = mongoose.model('Equipment', equipmentSchema);
 

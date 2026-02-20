@@ -206,7 +206,9 @@
 <body>
     <header>
         <div class="header-content">
-            <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            <a href="index.html" style="display: inline-flex; text-decoration: none;">
+                <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            </a>
             <div class="header-text">
                 <h1 id="pageTitle">Add New Equipment</h1>
                 <p>Fill in the equipment details below</p>
@@ -237,16 +239,20 @@
                             <label for="type">Equipment Type<span class="required">*</span></label>
                             <select id="type" name="type" required>
                                 <option value="">Select Type</option>
+                                <option value="Walk-In Freezer">Walk-In Freezer</option>
+                                <option value="Standing Freezer">Standing Freezer</option>
+                                <option value="Walk-In Chiller">Walk-In Chiller</option>
+                                <option value="Standing Chiller">Standing Chiller</option>
                                 <option value="Warmer">Warmer</option>
-                                <option value="Chiller">Chiller</option>
-                                <option value="Freezer">Freezer</option>
-                                <option value="Oven">Oven</option>
-                                <option value="Fryer">Fryer</option>
-                                <option value="Mixer">Mixer</option>
-                                <option value="Dishwasher">Dishwasher</option>
-                                <option value="Hood System">Hood System</option>
                                 <option value="Other">Other</option>
                             </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="otherTypeRow" style="display: none;">
+                        <div class="form-group">
+                            <label for="otherType">Other Type<span class="required">*</span></label>
+                            <input type="text" id="otherType" name="otherType" placeholder="Enter equipment type">
                         </div>
                     </div>
 
@@ -274,12 +280,15 @@
 
                     <div class="form-row">
                         <div class="form-group">
+                            <label for="equipmentId">Equipment ID</label>
+                            <input type="text" id="equipmentId" name="equipmentId" placeholder="Leave blank to auto-generate">
+                            <small>Optional. Use a custom ID like EQ00025.</small>
+                        </div>
+                        <div class="form-group">
                             <label for="status">Current Status<span class="required">*</span></label>
                             <select id="status" name="status" required>
                                 <option value="operational">Operational</option>
-                                <option value="maintenance">Under Maintenance</option>
-                                <option value="broken">Broken</option>
-                                <option value="offline">Offline</option>
+                                <option value="needs_action">Needs Action</option>
                             </select>
                         </div>
                     </div>
@@ -316,16 +325,11 @@
                     <h3>🔧 Maintenance Schedule</h3>
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="maintenanceFrequency">Maintenance Frequency (days)<span class="required">*</span></label>
+                            <label for="maintenanceFrequency">Maintenance Frequency<span class="required">*</span></label>
                             <select id="maintenanceFrequency" name="maintenanceFrequency" required>
                                 <option value="">Select Frequency</option>
-                                <option value="7">Weekly (7 days)</option>
-                                <option value="14">Bi-weekly (14 days)</option>
-                                <option value="30">Monthly (30 days)</option>
-                                <option value="60">Bi-monthly (60 days)</option>
-                                <option value="90">Quarterly (90 days)</option>
-                                <option value="180">Semi-annually (180 days)</option>
-                                <option value="365">Annually (365 days)</option>
+                                <option value="30">Monthly</option>
+                                <option value="365">Yearly</option>
                             </select>
                             <small>How often should this equipment be serviced?</small>
                         </div>
@@ -390,6 +394,14 @@
     <script>
         let isEditMode = false;
         let equipmentId = null;
+        let equipmentIdManuallyEdited = false;
+        const allowedTypes = [
+            'Walk-In Freezer',
+            'Standing Freezer',
+            'Walk-In Chiller',
+            'Standing Chiller',
+            'Warmer'
+        ];
 
         // Initialize date pickers
         document.addEventListener('DOMContentLoaded', () => {
@@ -411,9 +423,38 @@
                 loadEquipmentData();
             }
 
+            document.getElementById('type').addEventListener('change', handleTypeChange);
+
+            // Auto-copy name to equipmentId when not in edit mode
+            const nameInput = document.getElementById('name');
+            const equipmentIdInput = document.getElementById('equipmentId');
+            nameInput.addEventListener('input', () => {
+                if (!isEditMode && !equipmentIdManuallyEdited) {
+                    equipmentIdInput.value = nameInput.value;
+                }
+            });
+            equipmentIdInput.addEventListener('input', () => {
+                equipmentIdManuallyEdited = equipmentIdInput.value !== nameInput.value && equipmentIdInput.value !== '';
+            });
+
             // Form submission
             document.getElementById('equipmentForm').addEventListener('submit', handleSubmit);
         });
+
+        function handleTypeChange() {
+            const typeSelect = document.getElementById('type');
+            const otherTypeRow = document.getElementById('otherTypeRow');
+            const otherTypeInput = document.getElementById('otherType');
+
+            if (typeSelect.value === 'Other') {
+                otherTypeRow.style.display = 'grid';
+                otherTypeInput.required = true;
+            } else {
+                otherTypeRow.style.display = 'none';
+                otherTypeInput.required = false;
+                otherTypeInput.value = '';
+            }
+        }
 
         async function loadEquipmentData() {
             showLoading();
@@ -431,14 +472,30 @@
             }
         }
 
+        function normalizeStatus(value) {
+            if (!value) return 'operational';
+            return value === 'operational' ? 'operational' : 'needs_action';
+        }
+
         function populateForm(equipment) {
             document.getElementById('name').value = equipment.name || '';
-            document.getElementById('type').value = equipment.type || '';
+            if (equipment.type && allowedTypes.includes(equipment.type)) {
+                document.getElementById('type').value = equipment.type;
+                document.getElementById('otherType').value = '';
+            } else if (equipment.type) {
+                document.getElementById('type').value = 'Other';
+                document.getElementById('otherType').value = equipment.type;
+            } else {
+                document.getElementById('type').value = '';
+                document.getElementById('otherType').value = '';
+            }
+            handleTypeChange();
             document.getElementById('brand').value = equipment.brand || '';
             document.getElementById('modelNumber').value = equipment.modelNumber || '';
             document.getElementById('serialNumber').value = equipment.serialNumber || '';
             document.getElementById('location').value = equipment.location || '';
-            document.getElementById('status').value = equipment.status || 'operational';
+            document.getElementById('equipmentId').value = equipment.equipmentId || '';
+            document.getElementById('status').value = normalizeStatus(equipment.status);
 
             if (equipment.purchaseDate) {
                 document.getElementById('purchaseDate').value = equipment.purchaseDate.split('T')[0];
@@ -487,6 +544,16 @@
                 supplierContact: document.getElementById('supplierContact').value.trim()
             };
 
+            const equipmentIdValue = document.getElementById('equipmentId').value.trim();
+            if (equipmentIdValue) {
+                formData.equipmentId = equipmentIdValue;
+            }
+
+            if (formData.type === 'Other') {
+                const otherTypeValue = document.getElementById('otherType').value.trim();
+                formData.type = otherTypeValue;
+            }
+
             // Validate required fields
             if (!formData.name || !formData.type || !formData.location || !formData.maintenanceFrequency) {
                 showError('Please fill in all required fields marked with *');
@@ -520,9 +587,9 @@
                 // Redirect after short delay
                 setTimeout(() => {
                     if (isEditMode) {
-                        window.location.href = `equipment-details.html?id=${equipmentId}`;
+                        window.location.href = `equipment-details.html?id=${result.equipmentId}`;
                     } else {
-                        window.location.href = `equipment-details.html?id=${result._id}`;
+                        window.location.href = `equipment-details.html?id=${result.equipmentId}`;
                     }
                 }, 1500);
 

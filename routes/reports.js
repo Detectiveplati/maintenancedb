@@ -196,8 +196,9 @@ router.get('/dashboard-stats', async (req, res) => {
         // Equipment stats
         const totalEquipment = await Equipment.countDocuments();
         const operationalCount = await Equipment.countDocuments({ status: 'operational' });
-        const maintenanceCount = await Equipment.countDocuments({ status: 'maintenance' });
-        const brokenCount = await Equipment.countDocuments({ status: 'broken' });
+        const needsActionCount = await Equipment.countDocuments({
+            status: { $in: ['needs_action', 'maintenance', 'broken', 'offline'] }
+        });
         
         // Issue stats
         const openIssues = await AreaIssue.countDocuments({ status: { $in: ['Open', 'In Progress'] } });
@@ -238,8 +239,7 @@ router.get('/dashboard-stats', async (req, res) => {
             equipment: {
                 total: totalEquipment,
                 operational: operationalCount,
-                underMaintenance: maintenanceCount,
-                broken: brokenCount
+                needsAction: needsActionCount
             },
             maintenance: {
                 overdue: overdueCount,

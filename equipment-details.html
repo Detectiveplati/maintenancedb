@@ -175,6 +175,182 @@
             margin-top: 24px;
         }
 
+        .issues-section {
+            background: linear-gradient(180deg, var(--card), #fff5f5);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #fecaca;
+            box-shadow: 0 6px 18px var(--shadow);
+            margin-top: 24px;
+        }
+
+        .issues-section h2 {
+            color: #dc2626;
+            margin: 0 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #fecaca;
+        }
+
+        .issue-item {
+            background: #fff;
+            border: 1.5px solid #fee2e2;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .issue-item.resolved {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            opacity: 0.75;
+        }
+
+        .issue-description {
+            font-size: 0.97rem;
+            color: #1e293b;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .issue-meta {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .issue-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .issue-badge.open { background: #fee2e2; color: #b91c1c; }
+        .issue-badge.resolved { background: #dcfce7; color: #15803d; }
+
+        .issue-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-resolve {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-resolve:hover { background: #15803d; }
+
+        .btn-delete-issue {
+            background: transparent;
+            color: #dc2626;
+            border: 1.5px solid #fecaca;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-delete-issue:hover { background: #fee2e2; }
+
+        .issues-empty {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .add-issue-form {
+            background: #fff7ed;
+            border: 1.5px solid #fed7aa;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .add-issue-form h4 {
+            font-size: 0.95rem;
+            color: #c2410c;
+            margin: 0 0 12px 0;
+        }
+
+        .add-issue-form textarea,
+        .add-issue-form input[type="text"] {
+            width: 100%;
+            border: 1.5px solid #fed7aa;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: #fff;
+            color: #1e293b;
+            margin-bottom: 10px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .add-issue-form textarea:focus,
+        .add-issue-form input[type="text"]:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+
+        .add-issue-form textarea { min-height: 90px; }
+
+        .add-issue-form-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .add-issue-form-row input {
+            flex: 1;
+            min-width: 140px;
+            margin-bottom: 0 !important;
+        }
+
+        .btn-report-issue {
+            background: #ea580c;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-report-issue:hover { background: #c2410c; }
+        .btn-report-issue:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .btn-toggle-form {
+            background: transparent;
+            color: #ea580c;
+            border: 1.5px solid #fed7aa;
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .btn-toggle-form:hover { background: #fff7ed; }
+
         .history-section h2 {
             color: var(--accent);
             margin: 0 0 20px 0;
@@ -316,7 +492,9 @@
 <body>
     <header>
         <div class="header-content">
-            <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            <a href="index.html" style="display: inline-flex; text-decoration: none;">
+                <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            </a>
             <div class="header-text">
                 <h1 id="equipmentName">Equipment Details</h1>
                 <p id="equipmentId">Loading...</p>
@@ -451,6 +629,26 @@
                     <div class="loading">Loading service history...</div>
                 </div>
             </div>
+
+            <!-- Reported Issues -->
+            <div class="issues-section">
+                <h2>⚠️ Issues Reported by Staff</h2>
+
+                <button class="btn-toggle-form" id="toggleIssueFormBtn" onclick="toggleIssueForm()">+ Report an Issue</button>
+
+                <div class="add-issue-form" id="addIssueForm" style="display:none;">
+                    <h4>📝 Report a New Issue</h4>
+                    <textarea id="newIssueDescription" placeholder="Describe the issue clearly… e.g. Door seal is broken, temperature not holding"></textarea>
+                    <div class="add-issue-form-row">
+                        <input type="text" id="newIssueReporter" placeholder="Your name (optional)">
+                        <button class="btn-report-issue" id="submitIssueBtn" onclick="submitInlineIssue()">Submit Issue</button>
+                    </div>
+                </div>
+
+                <div id="reportedIssues">
+                    <div class="loading">Loading issues...</div>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -475,7 +673,6 @@
             }
 
             loadEquipmentDetails();
-            loadServiceHistory();
         });
 
         async function loadEquipmentDetails() {
@@ -485,6 +682,8 @@
 
                 currentEquipment = await response.json();
                 displayEquipmentDetails(currentEquipment);
+                loadServiceHistory();
+                loadReportedIssues();
 
                 document.getElementById('loadingState').style.display = 'none';
                 document.getElementById('contentArea').style.display = 'block';
@@ -500,7 +699,8 @@
             document.getElementById('equipmentId').textContent = equipment.equipmentId;
 
             // Status badge
-            const statusBadge = `<span class="status-large status-${equipment.status}">${formatStatus(equipment.status)}</span>`;
+            const statusKey = normalizeStatus(equipment.status);
+            const statusBadge = `<span class="status-large status-${statusKey}">${formatStatus(statusKey)}</span>`;
             document.getElementById('equipmentStatusBadge').innerHTML = statusBadge;
 
             // Maintenance alert
@@ -686,14 +886,113 @@
             }
         }
 
+        function normalizeStatus(status) {
+            if (!status) return 'operational';
+            return status === 'operational' ? 'operational' : 'needs_action';
+        }
+
         function formatStatus(status) {
             const statusMap = {
                 'operational': 'Operational',
-                'maintenance': 'Under Maintenance',
-                'broken': 'Broken',
-                'offline': 'Offline'
+                'needs_action': 'Needs Action'
             };
             return statusMap[status] || status;
+        }
+
+        async function loadReportedIssues() {
+            const container = document.getElementById('reportedIssues');
+            try {
+                const res = await fetch(`${API_BASE}/equipment-issues/equipment/${equipmentId}`);
+                const issues = await res.json();
+                if (!issues.length) {
+                    container.innerHTML = '<p class="issues-empty">✅ No issues reported for this equipment.</p>';
+                    return;
+                }
+                container.innerHTML = issues.map(issue => `
+                    <div class="issue-item ${issue.status}" id="issue-${issue._id}">
+                        <p class="issue-description">${escapeHtml(issue.description)}</p>
+                        <div class="issue-meta">
+                            <span class="issue-badge ${issue.status}">${issue.status === 'open' ? 'Open' : 'Resolved'}</span>
+                            <span>Reported by: ${escapeHtml(issue.reportedBy || 'Anonymous')}</span>
+                            <span>${formatDate(issue.reportedDate)}</span>
+                            ${issue.status === 'resolved' && issue.resolvedDate ? `<span>Resolved: ${formatDate(issue.resolvedDate)}</span>` : ''}
+                        </div>
+                        <div class="issue-actions">
+                            ${issue.status === 'open' ? `<button class="btn-resolve" onclick="resolveIssue('${issue._id}')">✔ Mark Resolved</button>` : ''}
+                            <button class="btn-delete-issue" onclick="deleteIssue('${issue._id}')">🗑 Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<p style="color:var(--accent);">Failed to load issues.</p>';
+            }
+        }
+
+        async function resolveIssue(id) {
+            try {
+                await fetch(`${API_BASE}/equipment-issues/${id}/resolve`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                loadReportedIssues();
+            } catch (e) { alert('Failed to resolve issue.'); }
+        }
+
+        async function deleteIssue(id) {
+            if (!confirm('Delete this issue report?')) return;
+            try {
+                await fetch(`${API_BASE}/equipment-issues/${id}`, { method: 'DELETE' });
+                loadReportedIssues();
+            } catch (e) { alert('Failed to delete issue.'); }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function toggleIssueForm() {
+            const form = document.getElementById('addIssueForm');
+            const btn = document.getElementById('toggleIssueFormBtn');
+            const visible = form.style.display !== 'none';
+            form.style.display = visible ? 'none' : 'block';
+            btn.textContent = visible ? '+ Report an Issue' : '✕ Cancel';
+        }
+
+        async function submitInlineIssue() {
+            const description = document.getElementById('newIssueDescription').value.trim();
+            const reportedBy = document.getElementById('newIssueReporter').value.trim() || 'Dashboard';
+
+            if (!description) {
+                document.getElementById('newIssueDescription').style.borderColor = '#ef4444';
+                document.getElementById('newIssueDescription').focus();
+                return;
+            }
+            document.getElementById('newIssueDescription').style.borderColor = '';
+
+            const btn = document.getElementById('submitIssueBtn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting…';
+
+            try {
+                const res = await fetch(`${API_BASE}/equipment-issues`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ equipmentId, description, reportedBy })
+                });
+                if (!res.ok) throw new Error();
+
+                // Reset and hide form
+                document.getElementById('newIssueDescription').value = '';
+                document.getElementById('newIssueReporter').value = '';
+                document.getElementById('addIssueForm').style.display = 'none';
+                document.getElementById('toggleIssueFormBtn').textContent = '+ Report an Issue';
+
+                // Reload issues list
+                loadReportedIssues();
+            } catch (e) {
+                alert('Failed to submit issue. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Submit Issue';
+            }
         }
     </script>
 </body>

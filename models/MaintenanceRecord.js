@@ -19,8 +19,8 @@ const maintenanceRecordSchema = new mongoose.Schema({
     },
     activityDescription: {
         type: String,
-        required: true,
-        trim: true
+        trim: true,
+        default: ''
     },
     issuesFound: {
         type: String,
@@ -29,8 +29,8 @@ const maintenanceRecordSchema = new mongoose.Schema({
     },
     actionsTaken: {
         type: String,
-        required: true,
-        trim: true
+        trim: true,
+        default: ''
     },
     partsReplaced: [{
         type: String,
@@ -54,8 +54,8 @@ const maintenanceRecordSchema = new mongoose.Schema({
     },
     performedBy: {
         type: String,
-        required: true,
-        trim: true
+        trim: true,
+        default: ''
     },
     beforePhotos: [{
         type: String
@@ -74,7 +74,7 @@ const maintenanceRecordSchema = new mongoose.Schema({
     },
     equipmentStatusAfter: {
         type: String,
-        enum: ['operational', 'maintenance', 'broken', 'offline'],
+        enum: ['operational', 'needs_action'],
         default: 'operational'
     },
     // Legacy field for backwards compatibility

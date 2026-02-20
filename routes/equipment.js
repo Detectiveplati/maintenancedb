@@ -12,7 +12,13 @@ router.get('/', async (req, res) => {
         let query = {};
         
         if (type) query.type = type;
-        if (status) query.status = status;
+        if (status) {
+            if (status === 'needs_action') {
+                query.status = { $in: ['needs_action', 'maintenance', 'broken', 'offline'] };
+            } else {
+                query.status = status;
+            }
+        }
         if (location) query.location = location;
         if (search) {
             query.$or = [
@@ -33,9 +39,9 @@ router.get('/stats', async (req, res) => {
     try {
         const totalCount = await Equipment.countDocuments();
         const operationalCount = await Equipment.countDocuments({ status: 'operational' });
-        const maintenanceCount = await Equipment.countDocuments({ status: 'maintenance' });
-        const brokenCount = await Equipment.countDocuments({ status: 'broken' });
-        const offlineCount = await Equipment.countDocuments({ status: 'offline' });
+        const needsActionCount = await Equipment.countDocuments({
+            status: { $in: ['needs_action', 'maintenance', 'broken', 'offline'] }
+        });
         
         // Get equipment with next service dates
         const equipmentWithDates = await Equipment.find({ nextServiceDate: { $ne: null } });
@@ -55,9 +61,7 @@ router.get('/stats', async (req, res) => {
         res.json({
             totalCount,
             operationalCount,
-            maintenanceCount,
-            brokenCount,
-            offlineCount,
+            needsActionCount,
             overdueCount,
             dueThisWeekCount
         });
@@ -102,21 +106,8 @@ router.get('/overdue', async (req, res) => {
     }
 });
 
-// Get single equipment by ID
-router.get('/:id', async (req, res) => {
-    try {
-        const equipment = await Equipment.findById(req.params.id);
-        if (!equipment) {
-            return res.status(404).json({ message: 'Equipment not found' });
-        }
-        res.json(equipment);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-});
-
-// Get equipment by equipmentId (for QR code scanning)
-router.get('/qr/:equipmentId', async (req, res) => {
+// Get single equipment by equipmentId
+router.get('/:equipmentId', async (req, res) => {
     try {
         const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
         if (!equipment) {
@@ -130,28 +121,40 @@ router.get('/qr/:equipmentId', async (req, res) => {
 
 // Create new equipment
 router.post('/', async (req, res) => {
-    const equipment = new Equipment({
-        name: req.body.name,
-        type: req.body.type,
-        brand: req.body.brand,
-        modelNumber: req.body.modelNumber,
-        serialNumber: req.body.serialNumber,
-        location: req.body.location,
-        status: req.body.status || 'operational',
-        purchaseDate: req.body.purchaseDate,
-        warrantyExpiry: req.body.warrantyExpiry,
-        installationDate: req.body.installationDate,
-        expectedLifespan: req.body.expectedLifespan,
-        maintenanceFrequency: req.body.maintenanceFrequency || 90,
-        lastServiceDate: req.body.lastServiceDate,
-        operatingInstructions: req.body.operatingInstructions,
-        safetyNotes: req.body.safetyNotes,
-        purchaseCost: req.body.purchaseCost,
-        supplierContact: req.body.supplierContact,
-        assignedTechnician: req.body.assignedTechnician
-    });
-
     try {
+        const incomingEquipmentId = req.body.equipmentId ? req.body.equipmentId.trim() : '';
+        if (incomingEquipmentId) {
+            const existing = await Equipment.findOne({ equipmentId: incomingEquipmentId });
+            if (existing) {
+                return res.status(400).json({ message: 'Equipment ID already in use' });
+            }
+        }
+
+        const incomingStatus = req.body.status ? req.body.status.trim() : '';
+        const normalizedStatus = incomingStatus ? (incomingStatus === 'operational' ? 'operational' : 'needs_action') : 'operational';
+
+        const equipment = new Equipment({
+            equipmentId: incomingEquipmentId || undefined,
+            name: req.body.name,
+            type: req.body.type,
+            brand: req.body.brand,
+            modelNumber: req.body.modelNumber,
+            serialNumber: req.body.serialNumber,
+            location: req.body.location,
+            status: normalizedStatus,
+            purchaseDate: req.body.purchaseDate,
+            warrantyExpiry: req.body.warrantyExpiry,
+            installationDate: req.body.installationDate,
+            expectedLifespan: req.body.expectedLifespan,
+            maintenanceFrequency: req.body.maintenanceFrequency || 90,
+            lastServiceDate: req.body.lastServiceDate,
+            operatingInstructions: req.body.operatingInstructions,
+            safetyNotes: req.body.safetyNotes,
+            purchaseCost: req.body.purchaseCost,
+            supplierContact: req.body.supplierContact,
+            assignedTechnician: req.body.assignedTechnician
+        });
+
         const newEquipment = await equipment.save();
         
         // Generate QR code
@@ -167,11 +170,27 @@ router.post('/', async (req, res) => {
 });
 
 // Update equipment
-router.put('/:id', async (req, res) => {
+router.put('/:equipmentId', async (req, res) => {
     try {
-        const equipment = await Equipment.findById(req.params.id);
+        const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
         if (!equipment) {
             return res.status(404).json({ message: 'Equipment not found' });
+        }
+
+        const incomingEquipmentId = req.body.equipmentId ? req.body.equipmentId.trim() : '';
+        if (incomingEquipmentId && incomingEquipmentId !== equipment.equipmentId) {
+            const existing = await Equipment.findOne({ equipmentId: incomingEquipmentId });
+            if (existing && existing._id.toString() !== equipment._id.toString()) {
+                return res.status(400).json({ message: 'Equipment ID already in use' });
+            }
+            equipment.equipmentId = incomingEquipmentId;
+
+            const baseUrl = process.env.QR_BASE_URL || `${req.protocol}://${req.get('host')}`;
+            equipment.qrCode = await generateEquipmentQRCode(equipment.equipmentId, baseUrl);
+        }
+
+        if (req.body.status !== undefined) {
+            req.body.status = req.body.status === 'operational' ? 'operational' : 'needs_action';
         }
 
         // Update fields
@@ -196,9 +215,9 @@ router.put('/:id', async (req, res) => {
 });
 
 // Generate or regenerate QR code for equipment
-router.post('/:id/generate-qr', async (req, res) => {
+router.post('/:equipmentId/generate-qr', async (req, res) => {
     try {
-        const equipment = await Equipment.findById(req.params.id);
+        const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
         if (!equipment) {
             return res.status(404).json({ message: 'Equipment not found' });
         }
@@ -215,9 +234,9 @@ router.post('/:id/generate-qr', async (req, res) => {
 });
 
 // Download QR code as PNG
-router.get('/:id/download-qr', async (req, res) => {
+router.get('/:equipmentId/download-qr', async (req, res) => {
     try {
-        const equipment = await Equipment.findById(req.params.id);
+        const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
         if (!equipment) {
             return res.status(404).json({ message: 'Equipment not found' });
         }
@@ -238,15 +257,15 @@ router.get('/:id/download-qr', async (req, res) => {
 });
 
 // Delete equipment
-router.delete('/:id', async (req, res) => {
+router.delete('/:equipmentId', async (req, res) => {
     try {
-        const equipment = await Equipment.findById(req.params.id);
+        const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
         if (!equipment) {
             return res.status(404).json({ message: 'Equipment not found' });
         }
         
         // Also delete all maintenance records for this equipment
-        await MaintenanceRecord.deleteMany({ equipmentId: req.params.id });
+        await MaintenanceRecord.deleteMany({ equipmentId: equipment._id });
         
         await equipment.deleteOne();
         res.json({ message: 'Equipment and related records deleted' });

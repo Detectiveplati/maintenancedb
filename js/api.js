@@ -1,7 +1,8 @@
 // API client for communicating with the backend MongoDB database
 
 const API_BASE_URL = '';
-const API_BASE = 'http://localhost:3000/api';
+// Dynamically resolve so phones on the same WiFi hit the correct host
+const API_BASE = `${window.location.protocol}//${window.location.hostname}:3000/api`;
 
 // ========== EQUIPMENT API ==========
 

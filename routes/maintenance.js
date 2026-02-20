@@ -46,7 +46,12 @@ router.get('/:id', async (req, res) => {
 // Get maintenance history for specific equipment
 router.get('/equipment/:equipmentId', async (req, res) => {
     try {
-        const records = await MaintenanceRecord.find({ equipmentId: req.params.equipmentId })
+        const equipment = await Equipment.findOne({ equipmentId: req.params.equipmentId });
+        if (!equipment) {
+            return res.status(404).json({ message: 'Equipment not found' });
+        }
+
+        const records = await MaintenanceRecord.find({ equipmentId: equipment._id })
             .populate('equipmentId')
             .sort({ date: -1 });
         res.json(records);
@@ -57,23 +62,32 @@ router.get('/equipment/:equipmentId', async (req, res) => {
 
 // Create new maintenance record
 router.post('/', async (req, res) => {
+    let equipment = null;
+    if (req.body.equipmentId) {
+        equipment = await Equipment.findOne({ equipmentId: req.body.equipmentId });
+    }
+
+    if (!equipment) {
+        return res.status(400).json({ message: 'Valid equipment ID is required' });
+    }
+
     const record = new MaintenanceRecord({
-        equipmentId: req.body.equipmentId,
+        equipmentId: equipment._id,
         maintenanceType: req.body.maintenanceType || 'Routine Check',
         date: req.body.date || Date.now(),
-        activityDescription: req.body.activityDescription,
-        issuesFound: req.body.issuesFound,
-        actionsTaken: req.body.actionsTaken,
+        activityDescription: req.body.activityDescription || '',
+        issuesFound: req.body.issuesFound || '',
+        actionsTaken: req.body.actionsTaken || '',
         partsReplaced: req.body.partsReplaced || [],
         partsCost: req.body.partsCost || 0,
         laborHours: req.body.laborHours || 0,
         laborCost: req.body.laborCost || 0,
-        performedBy: req.body.performedBy,
+        performedBy: req.body.performedBy || '',
         beforePhotos: req.body.beforePhotos || [],
         afterPhotos: req.body.afterPhotos || [],
-        notes: req.body.notes,
-        nextScheduledDate: req.body.nextScheduledDate,
-        equipmentStatusAfter: req.body.equipmentStatusAfter || 'operational',
+        notes: req.body.notes || '',
+        nextScheduledDate: req.body.nextScheduledDate || null,
+        equipmentStatusAfter: req.body.equipmentStatusAfter || (equipment ? equipment.status : 'operational'),
         // Legacy support
         activity: req.body.activityDescription || req.body.activity
     });
@@ -82,10 +96,11 @@ router.post('/', async (req, res) => {
         const newRecord = await record.save();
         
         // Update equipment with new maintenance information
-        const equipment = await Equipment.findById(req.body.equipmentId);
         if (equipment) {
             equipment.lastServiceDate = record.date;
-            equipment.status = record.equipmentStatusAfter;
+            if (req.body.equipmentStatusAfter) {
+                equipment.status = record.equipmentStatusAfter;
+            }
             
             // Calculate next service date if not provided
             if (req.body.nextScheduledDate) {

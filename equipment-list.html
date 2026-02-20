@@ -206,6 +206,20 @@
             margin-top: 12px;
         }
 
+        .issue-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1.5px solid #fecaca;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
         .card-actions button {
             flex: 1;
             padding: 8px 12px;
@@ -255,6 +269,17 @@
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        .stat-pill.clickable {
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .stat-pill.clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.13);
         }
 
         .stat-pill-label {
@@ -343,7 +368,9 @@
 <body>
     <header>
         <div class="header-content">
-            <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            <a href="index.html" style="display: inline-flex; text-decoration: none;">
+                <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
+            </a>
             <div class="header-text">
                 <h1>All Equipment</h1>
                 <p>Browse and manage kitchen equipment</p>
@@ -363,14 +390,10 @@
                 <span class="stat-pill-label">Operational</span>
                 <span class="stat-pill-value" id="statOperational" style="color: var(--success);">-</span>
             </div>
-            <div class="stat-pill">
-                <span class="stat-pill-label">Under Maintenance</span>
-                <span class="stat-pill-value" id="statMaintenance" style="color: var(--accent-2);">-</span>
-            </div>
-            <div class="stat-pill">
-                <span class="stat-pill-label">Broken</span>
-                <span class="stat-pill-value" id="statBroken" style="color: var(--accent);">-</span>
-            </div>
+            <a class="stat-pill clickable" href="all-issues.html" style="border-color:#fecaca; background: linear-gradient(180deg,#fff,#fff5f5);">
+                <span class="stat-pill-label" style="color:#b91c1c;">⚠️ Needs Attention</span>
+                <span class="stat-pill-value" id="statNeedsAttention" style="color:#dc2626;">-</span>
+            </a>
         </div>
 
         <!-- Toolbar -->
@@ -382,23 +405,18 @@
             <div class="filter-group">
                 <select id="filterType">
                     <option value="">All Types</option>
+                    <option value="Walk-In Freezer">Walk-In Freezer</option>
+                    <option value="Standing Freezer">Standing Freezer</option>
+                    <option value="Walk-In Chiller">Walk-In Chiller</option>
+                    <option value="Standing Chiller">Standing Chiller</option>
                     <option value="Warmer">Warmer</option>
-                    <option value="Chiller">Chiller</option>
-                    <option value="Freezer">Freezer</option>
-                    <option value="Oven">Oven</option>
-                    <option value="Fryer">Fryer</option>
-                    <option value="Mixer">Mixer</option>
-                    <option value="Dishwasher">Dishwasher</option>
-                    <option value="Hood System">Hood System</option>
                     <option value="Other">Other</option>
                 </select>
                 
                 <select id="filterStatus">
                     <option value="">All Statuses</option>
                     <option value="operational">Operational</option>
-                    <option value="maintenance">Under Maintenance</option>
-                    <option value="broken">Broken</option>
-                    <option value="offline">Offline</option>
+                    <option value="needs_action">Needs Action</option>
                 </select>
                 
                 <select id="sortBy">
@@ -445,18 +463,24 @@
     <script src="js/api.js"></script>
     <script>
         let allEquipment = [];
+        let issueCounts = {};
         let currentView = 'grid';
+
+        const allowedTypes = [
+            'Walk-In Freezer',
+            'Standing Freezer',
+            'Walk-In Chiller',
+            'Standing Chiller',
+            'Warmer'
+        ];
 
         // Equipment type icons
         const typeIcons = {
+            'Walk-In Freezer': '🧊',
+            'Standing Freezer': '🧊',
+            'Walk-In Chiller': '❄️',
+            'Standing Chiller': '❄️',
             'Warmer': '🔥',
-            'Chiller': '❄️',
-            'Freezer': '🧊',
-            'Oven': '🔥',
-            'Fryer': '🍟',
-            'Mixer': '🌀',
-            'Dishwasher': '🚿',
-            'Hood System': '💨',
             'Other': '⚙️'
         };
 
@@ -484,6 +508,12 @@
                 if (!response.ok) throw new Error('Failed to load equipment');
                 
                 allEquipment = await response.json();
+
+                // Fetch open issue counts per equipment
+                try {
+                    const issueRes = await fetch(`${API_BASE}/equipment-issues/counts`);
+                    if (issueRes.ok) issueCounts = await issueRes.json();
+                } catch (e) { /* non-critical */ }
                 
                 loadingState.style.display = 'none';
                 
@@ -505,13 +535,13 @@
         function updateStats() {
             const total = allEquipment.length;
             const operational = allEquipment.filter(e => e.status === 'operational').length;
-            const maintenance = allEquipment.filter(e => e.status === 'maintenance').length;
-            const broken = allEquipment.filter(e => e.status === 'broken').length;
+            const needsAction = allEquipment.filter(e => e.status !== 'operational').length;
+            const openIssues = Object.values(issueCounts).reduce((a, b) => a + b, 0);
+            const needsAttention = needsAction + openIssues;
 
             document.getElementById('statTotal').textContent = total;
             document.getElementById('statOperational').textContent = operational;
-            document.getElementById('statMaintenance').textContent = maintenance;
-            document.getElementById('statBroken').textContent = broken;
+            document.getElementById('statNeedsAttention').textContent = needsAttention;
         }
 
         function filterEquipment() {
@@ -526,8 +556,14 @@
                     equipment.type.toLowerCase().includes(searchTerm) ||
                     (equipment.location && equipment.location.toLowerCase().includes(searchTerm));
                 
-                const matchesType = !typeFilter || equipment.type === typeFilter;
-                const matchesStatus = !statusFilter || equipment.status === statusFilter;
+                const matchesType = !typeFilter ||
+                    (typeFilter === 'Other'
+                        ? !allowedTypes.includes(equipment.type)
+                        : equipment.type === typeFilter);
+                const matchesStatus = !statusFilter ||
+                    (statusFilter === 'needs_action'
+                        ? equipment.status !== 'operational'
+                        : equipment.status === statusFilter);
 
                 return matchesSearch && matchesType && matchesStatus;
             });
@@ -579,9 +615,13 @@
         function createEquipmentCard(equipment) {
             const icon = typeIcons[equipment.type] || '⚙️';
             const maintenanceStatus = getMaintenanceStatus(equipment);
+            const openIssues = issueCounts[equipment.equipmentId] || 0;
+            const issueBadge = openIssues > 0
+                ? `<div class="issue-count-badge">⚠️ ${openIssues} open issue${openIssues > 1 ? 's' : ''}</div>`
+                : '';
             
             return `
-                <div class="equipment-card" onclick="viewDetails('${equipment._id}')">
+                <div class="equipment-card" onclick="viewDetails('${equipment.equipmentId}')">
                     <div class="equipment-header">
                         <div style="display: flex; flex: 1;">
                             <div class="equipment-type-icon">${icon}</div>
@@ -593,6 +633,7 @@
                     </div>
                     
                     <span class="equipment-type">${equipment.type}</span>
+                    ${issueBadge}
                     
                     <div class="equipment-details">
                         <div class="detail-row">
@@ -601,7 +642,7 @@
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Status</span>
-                            <span class="status-badge status-${equipment.status}">${formatStatus(equipment.status)}</span>
+                            <span class="status-badge status-${normalizeStatus(equipment.status)}">${formatStatus(normalizeStatus(equipment.status))}</span>
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Last Service</span>
@@ -612,8 +653,8 @@
                     ${maintenanceStatus.html}
                     
                     <div class="card-actions">
-                        <button onclick="event.stopPropagation(); viewDetails('${equipment._id}')">View Details</button>
-                        <button class="btn-secondary" onclick="event.stopPropagation(); editEquipment('${equipment._id}')">Edit</button>
+                        <button onclick="event.stopPropagation(); viewDetails('${equipment.equipmentId}')">View Details</button>
+                        <button class="btn-secondary" onclick="event.stopPropagation(); editEquipment('${equipment.equipmentId}')">Edit</button>
                     </div>
                 </div>
             `;
@@ -623,7 +664,7 @@
             const icon = typeIcons[equipment.type] || '⚙️';
             
             return `
-                <div class="list-item" onclick="viewDetails('${equipment._id}')">
+                <div class="list-item" onclick="viewDetails('${equipment.equipmentId}')">
                     <div class="list-item-icon">${icon}</div>
                     <div class="list-item-info">
                         <h3 class="equipment-name">${equipment.name}</h3>
@@ -632,12 +673,12 @@
                             <span>•</span>
                             <span>${equipment.location || 'No location'}</span>
                             <span>•</span>
-                            <span class="status-badge status-${equipment.status}">${formatStatus(equipment.status)}</span>
+                            <span class="status-badge status-${normalizeStatus(equipment.status)}">${formatStatus(normalizeStatus(equipment.status))}</span>
                         </div>
                     </div>
                     <div class="list-item-actions">
-                        <button onclick="event.stopPropagation(); viewDetails('${equipment._id}')">View</button>
-                        <button class="btn-secondary" onclick="event.stopPropagation(); editEquipment('${equipment._id}')">Edit</button>
+                        <button onclick="event.stopPropagation(); viewDetails('${equipment.equipmentId}')">View</button>
+                        <button class="btn-secondary" onclick="event.stopPropagation(); editEquipment('${equipment.equipmentId}')">Edit</button>
                     </div>
                 </div>
             `;
@@ -694,12 +735,15 @@
             return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
         }
 
+        function normalizeStatus(status) {
+            if (!status) return 'operational';
+            return status === 'operational' ? 'operational' : 'needs_action';
+        }
+
         function formatStatus(status) {
             const statusMap = {
                 'operational': 'Operational',
-                'maintenance': 'Under Maintenance',
-                'broken': 'Broken',
-                'offline': 'Offline'
+                'needs_action': 'Needs Action'
             };
             return statusMap[status] || status;
         }

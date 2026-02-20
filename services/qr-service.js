@@ -8,7 +8,7 @@ const QRCode = require('qrcode');
  */
 async function generateEquipmentQRCode(equipmentId, baseUrl) {
     try {
-        const url = `${baseUrl}/equipment-details.html?id=${equipmentId}`;
+        const url = `${baseUrl}/report-issue.html?id=${equipmentId}`;
         const qrCodeDataUrl = await QRCode.toDataURL(url, {
             errorCorrectionLevel: 'M',
             type: 'image/png',

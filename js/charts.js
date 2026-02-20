@@ -7,7 +7,7 @@ const DashboardCharts = {
     /**
      * Create equipment status pie chart
      * @param {string} canvasId - Canvas element ID
-     * @param {Object} data - Status counts {operational, maintenance, broken, offline}
+    * @param {Object} data - Status counts {operational, needs_action}
      */
     createStatusPieChart(canvasId, data) {
         const ctx = document.getElementById(canvasId);
@@ -16,19 +16,15 @@ const DashboardCharts = {
         return new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ['Operational', 'Under Maintenance', 'Broken', 'Offline'],
+                labels: ['Operational', 'Needs Action'],
                 datasets: [{
                     data: [
                         data.operational || 0,
-                        data.maintenance || 0,
-                        data.broken || 0,
-                        data.offline || 0
+                        data.needs_action || 0
                     ],
                     backgroundColor: [
                         '#27ae60',  // Green - Operational
-                        '#d35400',  // Orange - Maintenance
-                        '#c0392b',  // Red - Broken
-                        '#7f8c8d'   // Gray - Offline
+                        '#c0392b'   // Red - Needs Action
                     ],
                     borderWidth: 2,
                     borderColor: '#fff'
@@ -340,9 +336,7 @@ const DashboardCharts = {
         // Status counts (using lowercase keys to match model enum)
         const statusCounts = {
             'operational': 0,
-            'maintenance': 0,
-            'broken': 0,
-            'offline': 0
+            'needs_action': 0
         };
 
         // Type counts
@@ -350,9 +344,8 @@ const DashboardCharts = {
 
         equipment.forEach(eq => {
             // Count statuses
-            if (statusCounts.hasOwnProperty(eq.status)) {
-                statusCounts[eq.status]++;
-            }
+            const normalizedStatus = eq.status === 'operational' ? 'operational' : 'needs_action';
+            statusCounts[normalizedStatus]++;
 
             // Count types
             if (!typeCounts[eq.type]) {

@@ -8,6 +8,7 @@ const cors = require('cors');
 const equipmentRoutes = require('./routes/equipment');
 const maintenanceRoutes = require('./routes/maintenance');
 const issuesRoutes = require('./routes/issues');
+const equipmentIssuesRoutes = require('./routes/equipmentIssues');
 const areasRoutes = require('./routes/areas');
 const reportsRoutes = require('./routes/reports');
 const notificationsRoutes = require('./routes/notifications');
@@ -40,6 +41,7 @@ app.get('/', (req, res) => {
 
 // API Routes
 app.use('/api/equipment', equipmentRoutes);
+app.use('/api/equipment-issues', equipmentIssuesRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/records', maintenanceRoutes); // Legacy support
 app.use('/api/issues', issuesRoutes);
@@ -67,8 +69,9 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Central Kitchen Maintenance Dashboard running on http://localhost:${PORT}`);
+    console.log(`Network access: http://192.168.130.115:${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`Database: ${MONGODB_URI}`);
 });
