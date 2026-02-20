@@ -43,6 +43,32 @@ async function loadDashboardStats() {
         document.getElementById('stat-overdue').textContent = stats.maintenance.overdue;
         document.getElementById('stat-issues').textContent = stats.issues.open;
         
+        // Update equipment health overview
+        const total = stats.equipment.total || 1; // Avoid division by zero
+        const operational = stats.equipment.operational || 0;
+        const faulty = (stats.equipment.underMaintenance || 0) + (stats.equipment.broken || 0);
+        const healthScore = total > 0 ? Math.round((operational / total) * 100) : 0;
+        
+        document.getElementById('health-operational-count').textContent = operational;
+        document.getElementById('health-faulty-count').textContent = faulty;
+        document.getElementById('health-score').textContent = healthScore + '%';
+        
+        // Update progress bars
+        const operationalPercent = total > 0 ? (operational / total) * 100 : 0;
+        const faultyPercent = total > 0 ? (faulty / total) * 100 : 0;
+        document.getElementById('health-operational-bar').style.width = operationalPercent + '%';
+        document.getElementById('health-faulty-bar').style.width = faultyPercent + '%';
+        
+        // Color code health score
+        const scoreElement = document.getElementById('health-score');
+        if (healthScore >= 80) {
+            scoreElement.style.color = '#27ae60'; // Green
+        } else if (healthScore >= 60) {
+            scoreElement.style.color = '#f39c12'; // Orange
+        } else {
+            scoreElement.style.color = '#e74c3c'; // Red
+        }
+        
         // Show alerts
         const alertsContainer = document.getElementById('alerts-container');
         alertsContainer.innerHTML = '';
