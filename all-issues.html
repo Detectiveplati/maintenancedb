@@ -3,136 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Needs Attention | Central Kitchen</title>
+    <title>Needs Attention | Central Kitchen Maintenance</title>
+    <link rel="stylesheet" href="css/styles.css">
     <style>
-        :root {
-            --accent: #e74c3c;
-            --ink: #2c3e50;
-            --muted: #7f8c8d;
-            --card: #ffffff;
-            --border: #e8e0d5;
-            --shadow: rgba(0,0,0,0.08);
-            --success: #27ae60;
-            --bg: #f5f0eb;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            min-height: 100vh;
-        }
-
-        header {
-            background: linear-gradient(135deg, #2c3e50, #34495e);
-            color: white;
-            padding: 16px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .site-logo { height: 40px; }
-
-        header h1 {
-            font-size: 1.3rem;
-            font-weight: 700;
-        }
-
-        header p {
-            font-size: 0.85rem;
-            opacity: 0.75;
-            margin-top: 2px;
-        }
-
-        main {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 28px 20px 60px;
-        }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            margin-bottom: 24px;
-        }
-
-        .back-link:hover { color: var(--ink); }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
+        .section-block {
+            background: linear-gradient(180deg, var(--card), #fffbf9);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            padding: 0 0 20px 0;
+            margin-bottom: 28px;
+            overflow: hidden;
         }
 
         .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            padding: 14px 20px;
+            margin: 0;
+            background: linear-gradient(90deg, #fff 0%, #fef5f1 100%);
+            border-left: 5px solid var(--accent);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title.orange-accent {
+            border-left-color: var(--accent-2);
         }
 
         .count-badge {
-            background: #fee2e2;
-            color: #b91c1c;
+            background: linear-gradient(135deg, var(--accent), #e74c3c);
+            color: #fff;
             border-radius: 20px;
             padding: 2px 10px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
         }
 
         .count-badge.orange {
-            background: #ffedd5;
-            color: #c2410c;
+            background: linear-gradient(135deg, var(--accent-2), #e67e22);
         }
 
-        /* Issue cards */
-        .issue-card {
-            background: #fff;
-            border: 1.5px solid #fecaca;
+        .cards-container {
+            padding: 16px 20px 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Staff-reported issue cards */
+        .issue-card-item {
+            background: linear-gradient(180deg, #fff, #fff8f8);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
             border-radius: 12px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
+            padding: 14px 16px;
             cursor: pointer;
             transition: transform 0.15s, box-shadow 0.15s;
             display: flex;
             gap: 14px;
             align-items: flex-start;
+            box-shadow: 0 4px 10px var(--shadow);
         }
 
-        .issue-card:hover {
+        .issue-card-item:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(220,38,38,0.12);
+            box-shadow: 0 8px 20px rgba(192,57,43,0.12);
         }
 
-        .issue-card-icon {
+        .issue-icon {
             font-size: 1.8rem;
             line-height: 1;
             flex-shrink: 0;
             margin-top: 2px;
         }
 
-        .issue-card-body { flex: 1; }
+        .issue-body { flex: 1; min-width: 0; }
 
-        .issue-card-equipment {
+        .issue-equipment-label {
             font-size: 0.78rem;
             color: var(--muted);
             font-weight: 600;
@@ -140,123 +91,122 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
-        .issue-card-equipment .eq-id {
+        .eq-id-tag {
             background: #f1f5f9;
             color: #475569;
             border-radius: 6px;
             padding: 1px 7px;
-            font-size: 0.74rem;
+            font-size: 0.73rem;
+            font-weight: 700;
         }
 
-        .issue-card-desc {
-            font-size: 0.96rem;
+        .issue-desc {
+            font-size: 0.95rem;
             color: var(--ink);
             line-height: 1.5;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
-        .issue-card-meta {
-            font-size: 0.78rem;
-            color: #94a3b8;
+        .issue-meta {
+            font-size: 0.77rem;
+            color: var(--muted);
             display: flex;
-            gap: 12px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
-        .issue-card-arrow {
-            font-size: 1.1rem;
-            color: #cbd5e1;
+        .card-arrow {
+            font-size: 1.2rem;
+            color: var(--steel);
             flex-shrink: 0;
             align-self: center;
         }
 
-        /* Needs action equipment cards */
-        .equipment-card {
-            background: #fff;
-            border: 1.5px solid #fed7aa;
+        /* Needs-action equipment cards */
+        .eq-card-item {
+            background: linear-gradient(180deg, #fff, #fffaf6);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent-2);
             border-radius: 12px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
+            padding: 14px 16px;
             cursor: pointer;
             transition: transform 0.15s, box-shadow 0.15s;
             display: flex;
             gap: 14px;
             align-items: center;
+            box-shadow: 0 4px 10px var(--shadow);
         }
 
-        .equipment-card:hover {
+        .eq-card-item:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(234,88,12,0.1);
+            box-shadow: 0 8px 20px rgba(211,84,0,0.1);
         }
 
-        .equipment-card-icon { font-size: 2rem; flex-shrink: 0; }
+        .eq-icon { font-size: 2rem; flex-shrink: 0; }
 
-        .equipment-card-body { flex: 1; }
+        .eq-body { flex: 1; min-width: 0; }
 
-        .equipment-card-name {
+        .eq-name {
             font-size: 1rem;
             font-weight: 700;
             color: var(--ink);
             margin-bottom: 3px;
         }
 
-        .equipment-card-meta {
+        .eq-meta {
             font-size: 0.82rem;
             color: var(--muted);
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
-        .status-needs_action {
+        .needs-action-badge {
             display: inline-block;
-            background: #fff7ed;
-            color: #c2410c;
-            border: 1px solid #fed7aa;
+            background: linear-gradient(135deg, var(--accent-2), #e67e22);
+            color: #fff;
             border-radius: 20px;
             padding: 2px 10px;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
             font-weight: 700;
         }
 
         .empty-msg {
             text-align: center;
             color: var(--muted);
-            padding: 24px 0;
+            padding: 28px 0;
             font-size: 0.92rem;
         }
 
-        .section-block { margin-bottom: 36px; }
-
-        .loading {
+        .loading-msg {
             text-align: center;
             color: var(--muted);
-            padding: 40px;
+            padding: 60px 20px;
             font-size: 1rem;
         }
 
-        .divider {
-            border: none;
-            border-top: 2px solid var(--border);
-            margin: 32px 0;
+        @media (max-width: 600px) {
+            .issue-meta { flex-direction: column; gap: 4px; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="header-left">
-        <a href="index.html">
-            <img src="assets/Chilli-Api-Logo-170px.png" alt="Logo" class="site-logo">
+    <div class="header-content">
+        <a href="index.html" style="display: inline-flex; text-decoration: none;">
+            <img src="assets/Chilli-Api-Logo-170px.png" alt="Central Kitchen Logo" class="site-logo">
         </a>
-        <div>
+        <div class="header-text">
             <h1>⚠️ Needs Attention</h1>
             <p>Open staff-reported issues &amp; equipment needing action</p>
         </div>
     </div>
-    <button onclick="window.location.href='equipment-list.html'" style="padding:8px 18px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font-weight:600;cursor:pointer;">← Back</button>
+    <button onclick="window.location.href='equipment-list.html'">← Equipment List</button>
 </header>
 
 <main>
