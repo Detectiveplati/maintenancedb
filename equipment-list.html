@@ -395,10 +395,10 @@
                 
                 <select id="filterStatus">
                     <option value="">All Statuses</option>
-                    <option value="Operational">Operational</option>
-                    <option value="Under Maintenance">Under Maintenance</option>
-                    <option value="Broken">Broken</option>
-                    <option value="Offline">Offline</option>
+                    <option value="operational">Operational</option>
+                    <option value="maintenance">Under Maintenance</option>
+                    <option value="broken">Broken</option>
+                    <option value="offline">Offline</option>
                 </select>
                 
                 <select id="sortBy">
@@ -504,9 +504,9 @@
 
         function updateStats() {
             const total = allEquipment.length;
-            const operational = allEquipment.filter(e => e.status === 'Operational').length;
-            const maintenance = allEquipment.filter(e => e.status === 'Under Maintenance').length;
-            const broken = allEquipment.filter(e => e.status === 'Broken').length;
+            const operational = allEquipment.filter(e => e.status === 'operational').length;
+            const maintenance = allEquipment.filter(e => e.status === 'maintenance').length;
+            const broken = allEquipment.filter(e => e.status === 'broken').length;
 
             document.getElementById('statTotal').textContent = total;
             document.getElementById('statOperational').textContent = operational;
@@ -601,7 +601,7 @@
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Status</span>
-                            <span class="status-badge status-${equipment.status.toLowerCase().replace(' ', '-')}">${equipment.status}</span>
+                            <span class="status-badge status-${equipment.status}">${formatStatus(equipment.status)}</span>
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Last Service</span>
@@ -632,7 +632,7 @@
                             <span>•</span>
                             <span>${equipment.location || 'No location'}</span>
                             <span>•</span>
-                            <span class="status-badge status-${equipment.status.toLowerCase().replace(' ', '-')}">${equipment.status}</span>
+                            <span class="status-badge status-${equipment.status}">${formatStatus(equipment.status)}</span>
                         </div>
                     </div>
                     <div class="list-item-actions">
@@ -692,6 +692,16 @@
             if (!dateString) return 'N/A';
             const date = new Date(dateString);
             return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function formatStatus(status) {
+            const statusMap = {
+                'operational': 'Operational',
+                'maintenance': 'Under Maintenance',
+                'broken': 'Broken',
+                'offline': 'Offline'
+            };
+            return statusMap[status] || status;
         }
     </script>
 </body>

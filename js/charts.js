@@ -7,7 +7,7 @@ const DashboardCharts = {
     /**
      * Create equipment status pie chart
      * @param {string} canvasId - Canvas element ID
-     * @param {Object} data - Status counts {Operational, 'Under Maintenance', Broken, Offline}
+     * @param {Object} data - Status counts {operational, maintenance, broken, offline}
      */
     createStatusPieChart(canvasId, data) {
         const ctx = document.getElementById(canvasId);
@@ -19,10 +19,10 @@ const DashboardCharts = {
                 labels: ['Operational', 'Under Maintenance', 'Broken', 'Offline'],
                 datasets: [{
                     data: [
-                        data.Operational || 0,
-                        data['Under Maintenance'] || 0,
-                        data.Broken || 0,
-                        data.Offline || 0
+                        data.operational || 0,
+                        data.maintenance || 0,
+                        data.broken || 0,
+                        data.offline || 0
                     ],
                     backgroundColor: [
                         '#27ae60',  // Green - Operational
@@ -337,12 +337,12 @@ const DashboardCharts = {
      * @returns {Object} Processed data for charts
      */
     processEquipmentData(equipment) {
-        // Status counts
+        // Status counts (using lowercase keys to match model enum)
         const statusCounts = {
-            'Operational': 0,
-            'Under Maintenance': 0,
-            'Broken': 0,
-            'Offline': 0
+            'operational': 0,
+            'maintenance': 0,
+            'broken': 0,
+            'offline': 0
         };
 
         // Type counts

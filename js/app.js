@@ -94,7 +94,7 @@ async function loadEquipmentList() {
                 <h3>${escapeHtml(item.name)}</h3>
                 <p><strong>Type:</strong> ${escapeHtml(item.type)}</p>
                 <p><strong>Location:</strong> ${escapeHtml(item.location)}</p>
-                <p><strong>Status:</strong> <span class="status-badge status-${item.status}">${escapeHtml(item.status)}</span></p>
+                <p><strong>Status:</strong> <span class="status-badge status-${item.status}">${escapeHtml(formatStatus(item.status))}</span></p>
                 ${item.nextServiceDate ? `<p><strong>Next Service:</strong> ${new Date(item.nextServiceDate).toLocaleDateString()}</p>` : ''}
                 <p><strong>Equipment ID:</strong> ${escapeHtml(item.equipmentId)}</p>
             </div>
@@ -164,48 +164,26 @@ async function loadOpenIssues() {
 
 function setupEventListeners() {
     const addEquipmentButton = document.getElementById('add-equipment-btn');
+    console.log('Add Equipment Button:', addEquipmentButton);
     if (addEquipmentButton) {
+        console.log('Adding click event listener to Add Equipment button');
         addEquipmentButton.addEventListener('click', handleAddEquipment);
+    } else {
+        console.error('Add Equipment button not found!');
+    }
+    
+    const logMaintenanceButton = document.getElementById('log-maintenance-btn');
+    if (logMaintenanceButton) {
+        logMaintenanceButton.addEventListener('click', () => {
+            window.location.href = 'log-maintenance.html';
+        });
     }
 }
 
-async function handleAddEquipment() {
-    const name = prompt('Equipment name:');
-    if (!name) return;
-
-    const type = prompt('Equipment type (Warmer, Chiller, Freezer, Oven, Fryer, Mixer, Dishwasher, Hood System):');
-    if (!type) return;
-
-    const location = prompt('Location:');
-    if (!location) return;
-
-    try {
-        const response = await fetch(`${API_BASE}/equipment`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                name: name.trim(),
-                type: type.trim(),
-                location: location.trim(),
-                status: 'operational',
-                maintenanceFrequency: 90
-            })
-        });
-        
-        if (response.ok) {
-            alert('Equipment added successfully!');
-            await loadEquipmentList();
-            await loadDashboardStats();
-        } else {
-            const error = await response.json();
-            alert('Error: ' + error.message);
-        }
-    } catch (error) {
-        console.error('Error adding equipment:', error);
-        alert('Error adding equipment. Check console for details.');
-    }
+function handleAddEquipment() {
+    console.log('handleAddEquipment called - redirecting to add-equipment.html');
+    // Redirect to the add equipment page
+    window.location.href = 'add-equipment.html';
 }
 
 function escapeHtml(value) {
@@ -216,6 +194,16 @@ function escapeHtml(value) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+}
+
+function formatStatus(status) {
+    const statusMap = {
+        'operational': 'Operational',
+        'maintenance': 'Under Maintenance',
+        'broken': 'Broken',
+        'offline': 'Offline'
+    };
+    return statusMap[status] || status;
 }
 
 async function initializeCharts() {

@@ -500,7 +500,7 @@
             document.getElementById('equipmentId').textContent = equipment.equipmentId;
 
             // Status badge
-            const statusBadge = `<span class="status-large status-${equipment.status.toLowerCase().replace(' ', '-')}">${equipment.status}</span>`;
+            const statusBadge = `<span class="status-large status-${equipment.status}">${formatStatus(equipment.status)}</span>`;
             document.getElementById('equipmentStatusBadge').innerHTML = statusBadge;
 
             // Maintenance alert
@@ -684,6 +684,16 @@
                 console.error('Error deleting equipment:', error);
                 alert('❌ Failed to delete equipment');
             }
+        }
+
+        function formatStatus(status) {
+            const statusMap = {
+                'operational': 'Operational',
+                'maintenance': 'Under Maintenance',
+                'broken': 'Broken',
+                'offline': 'Offline'
+            };
+            return statusMap[status] || status;
         }
     </script>
 </body>

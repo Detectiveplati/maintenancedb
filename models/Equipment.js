@@ -3,8 +3,7 @@ const mongoose = require('mongoose');
 const equipmentSchema = new mongoose.Schema({
     equipmentId: {
         type: String,
-        unique: true,
-        required: true
+        unique: true
     },
     qrCode: {
         type: String,

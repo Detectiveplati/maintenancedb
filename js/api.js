@@ -1,6 +1,7 @@
 // API client for communicating with the backend MongoDB database
 
 const API_BASE_URL = '';
+const API_BASE = 'http://localhost:3000/api';
 
 // ========== EQUIPMENT API ==========
 

@@ -276,10 +276,10 @@
                         <div class="form-group">
                             <label for="status">Current Status<span class="required">*</span></label>
                             <select id="status" name="status" required>
-                                <option value="Operational">Operational</option>
-                                <option value="Under Maintenance">Under Maintenance</option>
-                                <option value="Broken">Broken</option>
-                                <option value="Offline">Offline</option>
+                                <option value="operational">Operational</option>
+                                <option value="maintenance">Under Maintenance</option>
+                                <option value="broken">Broken</option>
+                                <option value="offline">Offline</option>
                             </select>
                         </div>
                     </div>
@@ -438,7 +438,7 @@
             document.getElementById('modelNumber').value = equipment.modelNumber || '';
             document.getElementById('serialNumber').value = equipment.serialNumber || '';
             document.getElementById('location').value = equipment.location || '';
-            document.getElementById('status').value = equipment.status || 'Operational';
+            document.getElementById('status').value = equipment.status || 'operational';
 
             if (equipment.purchaseDate) {
                 document.getElementById('purchaseDate').value = equipment.purchaseDate.split('T')[0];
